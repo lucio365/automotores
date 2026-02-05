@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autos 0km | Arauco Automotores</title>
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/vZwmSsD3/l_(1).png">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* PALETA DE COLORES ARAUCO AUTOMOTORES */
+        :root {
+            --rojo-arauco: #F70809;
+            --negro-arauco: #343233;
+            --blanco-fondo: #FAFAFA;
+            --gris-soporte: #C2B5B5;
+            --blanco-puro: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--blanco-fondo);
+            margin: 0;
+            padding: 0;
+            color: var(--negro-arauco);
+        }
+
+        body.modal-open { overflow: hidden; }
+
+        .brand-header {
+            text-align: center;
+            padding: 10px;
+            background: var(--blanco-puro);
+            border-bottom: 3px solid var(--rojo-arauco);
+        }
+
+        .brand-logo {
+            max-width: 90px;
+            height: auto;
+        }
+
+        .section-intro {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .section-intro h2 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            font-weight: 900;
+            margin: 0;
+        }
+
+        .section-intro span { color: var(--rojo-arauco); }
+
+        .catalog-container {
+            max-width: 1200px;
+            margin: 0 auto 60px auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .car-card {
+            background: var(--blanco-puro);
+            border-radius: 4px;
+            border: 1px solid #e1e1e1;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .car-card:hover {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transform: translateY(-5px);
+            border-color: var(--rojo-arauco);
+        }
+
+        .car-image {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+
+        .car-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .badge-0km {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--rojo-arauco);
+            color: white;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            z-index: 10;
+        }
+
+        .car-body { padding: 20px; }
+
+        .car-brand {
+            font-size: 0.75rem;
+            color: var(--gris-soporte);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .car-name {
+            font-size: 1.3rem;
+            margin: 5px 0 15px 0;
+            font-weight: 800;
+        }
+
+        .specs-list {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .spec-tag {
+            background: var(--blanco-fondo);
+            border: 1px solid var(--gris-soporte);
+            padding: 3px 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .car-price {
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .btn-arauco {
+            display: block;
+            background: var(--negro-arauco);
+            color: white;
+            text-align: center;
+            padding: 12px;
+            text-decoration: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            border: 2px solid var(--negro-arauco);
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-arauco:hover { background: var(--rojo-arauco); border-color: var(--rojo-arauco); }
+
+        /* === MODAL ANIMADO === */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: var(--blanco-puro);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 8px;
+            position: relative;
+            padding: 0;
+            overflow: hidden;
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.5s ease-out;
+        }
+
+        .modal-overlay.active { display: flex; }
+        .modal-overlay.active .modal-content { transform: translateY(0); opacity: 1; }
+
+        .close-modal {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 2.5rem;
+            cursor: pointer;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            z-index: 1100;
+        }
+
+        .modal-hero-img { width: 100%; height: 300px; object-fit: cover; }
+        .modal-body { padding: 30px; }
+        .modal-body h2 { margin: 0 0 10px 0; font-weight: 900; text-transform: uppercase; font-size: 1.8rem; }
+        .modal-body .brand-label { color: var(--rojo-arauco); font-weight: 600; text-transform: uppercase; font-size: 0.9rem; display: block; margin-bottom: 15px; }
+        .modal-description { font-size: 1rem; line-height: 1.6; margin-bottom: 20px; color: #555; }
+        .features-grid { margin: 20px 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .features-grid li { font-size: 0.85rem; padding: 8px; background: #f4f4f4; border-left: 3px solid var(--rojo-arauco); font-weight: 600; }
+
+        .btn-whatsapp {
+            display: block;
+            background: #25D366;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            text-decoration: none;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 4px;
+            margin-top: 25px;
+            transition: 0.3s;
+        }
+
+        @media (max-width: 992px) { .catalog-container { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 650px) { .catalog-container { grid-template-columns: 1fr; } .features-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header class="brand-header">
+        <img src="https://i.postimg.cc/vZwmSsD3/l_(1).png" alt="Arauco Automotores Logo" class="brand-logo">
+    </header>
+
+    <div class="section-intro">
+        <h2>Autos <span>0km</span></h2>
+        <p>Tu próximo nivel comienza aquí.</p>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <span class="close-modal" id="closeModal">&times;</span>
+        <div class="modal-content">
+            <img src="" id="modalImg" class="modal-hero-img">
+            <div class="modal-body">
+                <span class="brand-label" id="modalBrand"></span>
+                <h2 id="modalTitle"></h2>
+                <p class="modal-description" id="modalDesc"></p>
+                <div style="font-weight: 800; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 10px;">Equipamiento Destacado:</div>
+                <ul class="features-grid" id="modalFeatures"></ul>
+                <a href="https://w.app/lucioalbanii" class="btn-whatsapp" target="_blank">Consultar por WhatsApp</a>
+            </div>
+        </div>
+    </div>
+
+    <main class="catalog-container">
+        <article class="car-card">
+            <span class="badge-0km">Disponible</span>
+            <div class="car-image"><img src="https://motormagazine.com.ar/wp-content/uploads/2016/02/prueba-nueva-hilux-1-1.jpg" alt="Hilux"></div>
+            <div class="car-body">
+                <span class="car-brand">Toyota</span>
+                <h3 class="car-name">Hilux SRX 4x4</h3>
+                <div class="specs-list"><span class="spec-tag">DIESEL</span><span class="spec-tag">AUTOMÁTICA</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Toyota', 'Hilux SRX 4x4', 'La pick-up definitiva. Potencia y confiabilidad inigualable para el trabajo y el placer.', ['Motor 2.8 Turbo Diesel', 'Caja AT 6 marchas', '7 Airbags', 'Apple CarPlay / Android Auto'], 'https://motormagazine.com.ar/wp-content/uploads/2016/02/prueba-nueva-hilux-1-1.jpg')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuAVvI9vEhtGVXcnXFHIlD3mqSqlD6s-Ba4A&s" alt="Amarok"></div>
+            <div class="car-body">
+                <span class="car-brand">Volkswagen</span>
+                <h3 class="car-name">Amarok V6 Extreme</h3>
+                <div class="specs-list"><span class="spec-tag">DIESEL</span><span class="spec-tag">4X4</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Volkswagen', 'Amarok V6 Extreme', 'Sentí la potencia del motor V6 más fuerte del segmento. Confort de alta gama en una camioneta.', ['Motor V6 258 CV', 'Tracción 4Motion', 'Butacas ErgoComfort', 'Llantas 20 pulgadas'], 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuAVvI9vEhtGVXcnXFHIlD3mqSqlD6s-Ba4A&s')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=800" alt="Ranger"></div>
+            <div class="car-body">
+                <span class="car-brand">Ford</span>
+                <h3 class="car-name">Ranger XL 2.0</h3>
+                <div class="specs-list"><span class="spec-tag">NAFTA</span><span class="spec-tag">MANUAL</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Ford', 'Ranger XL 2.0', 'Tecnología y robustez. La nueva generación de Ranger redefine lo que una pick-up puede hacer.', ['Motor Panther 2.0', 'Pantalla Vertical 10 pulgadas', 'Control de Tracción', 'Asistente de Pendiente'], 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=800')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzKUaLdROoQnDiIkYaEhI2K6NEG_va7tuSFQ&s" alt="208"></div>
+            <div class="car-body">
+                <span class="car-brand">Peugeot</span>
+                <h3 class="car-name">208 New Feline</h3>
+                <div class="specs-list"><span class="spec-tag">NAFTA</span><span class="spec-tag">FULL</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Peugeot', '208 New Feline', 'Diseño europeo y tecnología de vanguardia. El hatchback más deseado del mercado.', ['Techo Cielo Panorámico', 'i-Cockpit 3D', 'Cámara Vision Park', 'Frenado Autónomo'], 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzKUaLdROoQnDiIkYaEhI2K6NEG_va7tuSFQ&s')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Cronos"></div>
+            <div class="car-body">
+                <span class="car-brand">Fiat</span>
+                <h3 class="car-name">Cronos Precision</h3>
+                <div class="specs-list"><span class="spec-tag">NAFTA</span><span class="spec-tag">SEDÁN</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Fiat', 'Cronos Precision', 'El auto más vendido del país. Elegancia, espacio y el mejor costo de mantenimiento.', ['Motor 1.3 Firefly', 'Climatizador Automático', 'Apertura sin llave', 'Llantas 16 pulgadas'], 'https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg?auto=compress&cs=tinysrgb&w=800')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://motormagazine.com.ar/wp-content/uploads/2024/09/Nuevo-Jeep-Renegade-Septiembre-2024.jpg" alt="Renegade"></div>
+            <div class="car-body">
+                <span class="car-brand">Jeep</span>
+                <h3 class="car-name">Renegade Sport</h3>
+                <div class="specs-list"><span class="spec-tag">TURBO</span><span class="spec-tag">AT</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Jeep', 'Renegade Sport', 'Auténtica capacidad Jeep en un formato urbano. Ahora más potente con motor Turbo.', ['Motor T270 Turbo', '6 Airbags de serie', 'Freno Mano Eléctrico', 'Pantalla Multimedia Touch'], 'https://motormagazine.com.ar/wp-content/uploads/2024/09/Nuevo-Jeep-Renegade-Septiembre-2024.jpg')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg?auto=compress&cs=tinysrgb&w=800" alt="Frontier"></div>
+            <div class="car-body">
+                <span class="car-brand">Nissan</span>
+                <h3 class="car-name">Frontier Pro-4X</h3>
+                <div class="specs-list"><span class="spec-tag">DIESEL</span><span class="spec-tag">4X4</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Nissan', 'Frontier Pro-4X', 'Diseñada para ir a cualquier lado. Suspensión multilink única para un confort superior.', ['Cámara 360 grados', 'Bloqueo Diferencial', 'Techo Solar', 'Modos Off-Road'], 'https://images.pexels.com/photos/358070/pexels-photo-358070.jpeg?auto=compress&cs=tinysrgb&w=800')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&q=80&w=800" alt="Alaskan"></div>
+            <div class="car-body">
+                <span class="car-brand">Renault</span>
+                <h3 class="car-name">Alaskan Iconic</h3>
+                <div class="specs-list"><span class="spec-tag">2.3 TD</span><span class="spec-tag">PREMIUM</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Renault', 'Alaskan Iconic', 'La fuerza de Renault hecha pick-up. Equipada para las condiciones más exigentes.', ['Motor Bi-Turbo 190CV', 'Asientos Calefaccionados', 'Visión 360 grados', 'Cuero Premium'], 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&q=80&w=800')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://resizer.glanacion.com/resizer/v2/test-drive-chevrolet-cruze-premier-con-wifi-3EQPP5G5TRAP3KDUABTG7PYZ7Q.jpg?auth=897c3eca4c8a73936fa5dd7d481bf8cf799fc27f679d92f844781c9289f75a00&width=1280&height=854&quality=70&smart=true" alt="Cruze"></div>
+            <div class="car-body">
+                <span class="car-brand">Chevrolet</span>
+                <h3 class="car-name">Cruze Premier</h3>
+                <div class="specs-list"><span class="spec-tag">TURBO</span><span class="spec-tag">HATCH</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Chevrolet', 'Cruze Premier', 'Sofisticación y tecnología. El único con WiFi nativo y sistema OnStar.', ['Motor 1.4 Turbo', 'Estacionamiento Autónomo', 'Frenado de Emergencia', 'WiFi Integrado'], 'https://resizer.glanacion.com/resizer/v2/test-drive-chevrolet-cruze-premier-con-wifi-3EQPP5G5TRAP3KDUABTG7PYZ7Q.jpg?auth=897c3eca4c8a73936fa5dd7d481bf8cf799fc27f679d92f844781c9289f75a00&width=1280&height=854&quality=70&smart=true')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzKUaLdROoQnDiIkYaEhI2K6NEG_va7tuSFQ&s" alt="Corolla"></div>
+            <div class="car-body">
+                <span class="car-brand">Toyota</span>
+                <h3 class="car-name">Corolla Cross SEG</h3>
+                <div class="specs-list"><span class="spec-tag">HYBRID</span><span class="spec-tag">SUV</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Toyota', 'Corolla Cross SEG', 'La eficiencia de la tecnología híbrida en el SUV más confiable del mundo.', ['Sistema Híbrido 1.8', 'Toyota Safety Sense', 'Control Crucero Adapt.', 'Techo Eléctrico'], 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzKUaLdROoQnDiIkYaEhI2K6NEG_va7tuSFQ&s')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRMBPGVn0zuBs6-QP4iMu475AW8e7gpaiSdg&s" alt="C3"></div>
+            <div class="car-body">
+                <span class="car-brand">Citroën</span>
+                <h3 class="car-name">Nuevo C3 VTi</h3>
+                <div class="specs-list"><span class="spec-tag">ECONÓMICO</span><span class="spec-tag">NAFTA</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Citroën', 'Nuevo C3 VTi', 'Un hatch con actitud SUV. Ágil, espacioso y con un diseño moderno.', ['Pantalla Touch 10 pulgadas', 'Doble Airbag', 'Dirección Eléctrica', 'Gran Despeje del suelo'], 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRMBPGVn0zuBs6-QP4iMu475AW8e7gpaiSdg&s')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://acnews.blob.core.windows.net/imgnews/medium/NAZ_dd90aef4ebea439f9dec652681efe707.jpg" alt="Taos"></div>
+            <div class="car-body">
+                <span class="car-brand">Volkswagen</span>
+                <h3 class="car-name">Taos Highline</h3>
+                <div class="specs-list"><span class="spec-tag">TURBO</span><span class="spec-tag">LEATHER</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Volkswagen', 'Taos Highline', 'Lujo y tecnología alemana fabricada en Argentina. El SUV premium para tu familia.', ['Motor 250 TSI Turbo', 'Tablero Digital 10 pulgadas', 'Luz de ambiente LED', 'Frenado Autónomo'], 'https://acnews.blob.core.windows.net/imgnews/medium/NAZ_dd90aef4ebea439f9dec652681efe707.jpg')">Más Información</button>
+            </div>
+        </article>
+    </main>
+
+    <script>
+        // Función del Modal que tenías originalmente
+        function openModal(brand, title, desc, features, img) {
+            document.getElementById('modalBrand').innerText = brand;
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            document.getElementById('modalImg').src = img;
+            
+            const featuresList = document.getElementById('modalFeatures');
+            featuresList.innerHTML = '';
+            features.forEach(feat => {
+                const li = document.createElement('li');
+                li.innerText = feat;
+                featuresList.appendChild(li);
+            });
+
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.classList.add('modal-open');
+        }
+
+        document.getElementById('closeModal').onclick = function() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('modalOverlay')) {
+                document.getElementById('modalOverlay').classList.remove('active');
+                document.body.classList.remove('modal-open');
+            }
+        }
+
+        // El array final que tenías en tu código (actualizado con las nuevas URLs)
+        const cars = [
+            { brand: 'toyota', name: 'Hilux SRX 4x4', status: '0km', type: 'pickup', year: '2024', specs: ['Diesel', 'AT'], img: 'https://motormagazine.com.ar/wp-content/uploads/2016/02/prueba-nueva-hilux-1-1.jpg', desc: 'La pickup líder del mercado.', feats: ['Motor 2.8', '7 Airbags', 'Apple CarPlay'] },
+            { brand: 'toyota', name: 'SW4 SRX', status: 'usado', type: 'suv', year: '2018', specs: ['125k KM', '7 Plazas'], img: 'https://images.unsplash.com/photo-1517524008697-84bbe3c3fd98?auto=format&fit=crop&q=80&w=800', desc: 'SUV de lujo impecable.', feats: ['Cuero', '4x4', 'Service oficial'] },
+            { brand: 'toyota', name: 'Corolla SEG', status: '0km', type: 'auto', year: '2024', specs: ['Híbrido', 'AT'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzKUaLdROoQnDiIkYaEhI2K6NEG_va7tuSFQ&s', desc: 'El sedán más confiable.', feats: ['Toyota Safety Sense', 'Híbrido', 'Techo'] },
+            { brand: 'toyota', name: 'Yaris XLS', status: '0km', type: 'auto', year: '2024', specs: ['Nafta', 'CVT'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRMBPGVn0zuBs6-QP4iMu475AW8e7gpaiSdg&s', desc: 'Compacto moderno y seguro.', feats: ['7 Airbags', 'Android Auto', 'Cámara'] },
+            { brand: 'volkswagen', name: 'Amarok V6 Extreme', status: '0km', type: 'pickup', year: '2024', specs: ['258 CV', 'V6'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuAVvI9vEhtGVXcnXFHIlD3mqSqlD6s-Ba4A&s', desc: 'Potencia sin límites.', feats: ['Tracción 4Motion', 'Llantas 20"', 'Butacas Ergo'] },
+            { brand: 'volkswagen', name: 'Taos Highline', status: '0km', type: 'suv', year: '2024', specs: ['Turbo', 'AT'], img: 'https://acnews.blob.core.windows.net/imgnews/medium/NAZ_dd90aef4ebea439f9dec652681efe707.jpg', desc: 'Seguridad y tecnología.', feats: ['IQ Light', 'Techo panorámico', 'Cargador Wireless'] },
+            { brand: 'chevrolet', name: 'Cruze Premier', status: '0km', type: 'auto', year: '2024', specs: ['Turbo', 'WiFi'], img: 'https://resizer.glanacion.com/resizer/v2/test-drive-chevrolet-cruze-premier-con-wifi-3EQPP5G5TRAP3KDUABTG7PYZ7Q.jpg?auth=897c3eca4c8a73936fa5dd7d481bf8cf799fc27f679d92f844781c9289f75a00&width=1280&height=854&quality=70&smart=true', desc: 'Tecnología y potencia turbo.', feats: ['WiFi 4G', 'Frenado Autónomo', 'Motor 1.4T'] },
+            { brand: 'chevrolet', name: 'S10 High Country', status: '0km', type: 'pickup', year: '2024', specs: ['4x4', 'AT'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbb_CMGQindMraQm9-Arx66FYEv6igrYQItQ&s', desc: 'Potencia y tecnología Chevy.', feats: ['OnStar', '200 CV', 'Llantas 18"'] },
+            { brand: 'chevrolet', name: 'Tracker Premier', status: '0km', type: 'suv', year: '2024', specs: ['Turbo', 'Full'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSE_xVuXripBeGogCXCdvrqsrWuFkSeqnhUlQ&s', desc: 'La SUV más segura del segmento.', feats: ['Estacionamiento automático', 'Techo solar', '6 Airbags'] }
+            // ... (resto de los autos iguales)
+        ];
+    </script>
+</body>
+</html>

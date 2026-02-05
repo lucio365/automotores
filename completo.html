@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Completo | Arauco Automotores</title>
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/vZwmSsD3/l_(1).png">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --rojo-arauco: #F70809;
+            --negro-arauco: #343233;
+            --blanco-fondo: #FAFAFA;
+            --blanco-puro: #FFFFFF;
+        }
+
+        body { font-family: 'Montserrat', sans-serif; background: var(--blanco-fondo); margin: 0; padding: 0; }
+        body.modal-open { overflow: hidden; }
+
+        .brand-header { text-align: center; padding: 15px; background: white; border-bottom: 3px solid var(--rojo-arauco); }
+        .brand-logo { max-width: 100px; }
+
+        .section-intro { text-align: center; padding: 30px 20px; }
+        .section-intro h2 { font-size: 2.2rem; font-weight: 900; text-transform: uppercase; margin: 0; }
+        .section-intro span { color: var(--rojo-arauco); }
+
+        .filter-panel {
+            max-width: 1100px; margin: 0 auto 30px auto; background: white; padding: 20px;
+            display: flex; gap: 15px; justify-content: center; flex-wrap: wrap;
+            border-bottom: 2px solid var(--rojo-arauco); border-radius: 8px;
+        }
+        .filter-group { display: flex; flex-direction: column; min-width: 180px; }
+        .filter-group label { font-size: 0.65rem; font-weight: 800; text-transform: uppercase; margin-bottom: 5px; color: #999; }
+        .filter-group select { padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-family: 'Montserrat'; font-weight: 600; cursor: pointer; }
+
+        .catalog-container {
+            max-width: 1200px; margin: 0 auto 60px auto;
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px; padding: 0 20px;
+        }
+
+        .car-card { background: white; border: 1px solid #eee; border-radius: 4px; transition: 0.3s; position: relative; display: flex; flex-direction: column; overflow: hidden; }
+        .car-card:hover { transform: translateY(-5px); box-shadow: 0 10px 20px rgba(0,0,0,0.1); border-color: var(--rojo-arauco); }
+        .car-image { width: 100%; height: 200px; object-fit: cover; }
+        
+        .badge { position: absolute; top: 10px; right: 10px; padding: 5px 10px; color: white; font-weight: 800; font-size: 0.7rem; z-index: 5; }
+        .badge-0km { background: var(--rojo-arauco); }
+        .badge-used { background: var(--negro-arauco); }
+
+        .car-body { padding: 20px; flex-grow: 1; display: flex; flex-direction: column; }
+        .car-name { font-size: 1.1rem; font-weight: 800; margin: 5px 0 15px 0; text-transform: uppercase; flex-grow: 1; }
+        .specs-list { display: flex; gap: 5px; margin-bottom: 15px; flex-wrap: wrap; }
+        .spec-tag { background: #f4f4f4; padding: 3px 8px; font-size: 0.65rem; font-weight: 700; }
+        
+        .btn-arauco { width: 100%; background: var(--negro-arauco); color: white; padding: 12px; border: none; font-weight: 800; cursor: pointer; text-transform: uppercase; }
+        .btn-arauco:hover { background: var(--rojo-arauco); }
+
+        /* MODAL */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: none; justify-content: center; align-items: center; z-index: 1000; backdrop-filter: blur(5px); }
+        .modal-overlay.active { display: flex; }
+        .modal-content { background: white; width: 90%; max-width: 550px; border-radius: 8px; overflow: hidden; position: relative; }
+        .close-modal { position: absolute; top: 15px; right: 20px; color: white; font-size: 2.5rem; cursor: pointer; z-index: 10; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .modal-info { padding: 25px; }
+        .feat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; list-style: none; padding: 0; margin: 15px 0; }
+        .feat-grid li { font-size: 0.8rem; background: #f9f9f9; padding: 8px; border-left: 3px solid var(--rojo-arauco); font-weight: 600; }
+        .btn-wsp { display: block; background: #25D366; color: white; text-align: center; padding: 15px; text-decoration: none; font-weight: 800; border-radius: 5px; text-transform: uppercase; }
+    </style>
+</head>
+<body>
+
+    <header class="brand-header">
+        <img src="https://i.postimg.cc/vZwmSsD3/l_(1).png" alt="Logo Arauco" class="brand-logo">
+    </header>
+
+    <div class="section-intro">
+        <h2>Nuestros <span>Autos</span></h2>
+        <p>Catálogo de 30 unidades disponibles en Aimogasta</p>
+    </div>
+
+    <div class="filter-panel">
+        <div class="filter-group">
+            <label>Marca</label>
+            <select id="filterBrand" onchange="renderCars()">
+                <option value="all">Todas las marcas</option>
+                <option value="toyota">Toyota</option>
+                <option value="volkswagen">Volkswagen</option>
+                <option value="ford">Ford</option>
+                <option value="fiat">Fiat</option>
+                <option value="peugeot">Peugeot</option>
+                <option value="chevrolet">Chevrolet</option>
+                <option value="jeep">Jeep</option>
+                <option value="renault">Renault</option>
+                <option value="nissan">Nissan</option>
+                <option value="honda">Honda</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Estado</label>
+            <select id="filterStatus" onchange="renderCars()">
+                <option value="all">Todos</option>
+                <option value="0km">0 KM</option>
+                <option value="usado">Usados</option>
+            </select>
+        </div>
+        <div class="filter-group">
+            <label>Segmento</label>
+            <select id="filterType" onchange="renderCars()">
+                <option value="all">Todos</option>
+                <option value="pickup">Pick-ups</option>
+                <option value="suv">SUV / Camionetas</option>
+                <option value="auto">Autos</option>
+            </select>
+        </div>
+    </div>
+
+    <main class="catalog-container" id="carGrid"></main>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <span class="close-modal" onclick="closeM()">&times;</span>
+        <div class="modal-content">
+            <img id="m-img" src="" style="width:100%; height:250px; object-fit:cover;">
+            <div class="modal-info">
+                <h2 id="m-title" style="margin:0; font-weight:900; text-transform:uppercase;"></h2>
+                <p id="m-desc" style="color:#666; margin:10px 0;"></p>
+                <ul class="feat-grid" id="m-feats"></ul>
+                <a href="https://w.app/lucioalbanii" target="_blank" class="btn-wsp">Consultar por WhatsApp</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const cars = [
+            // TOYOTA
+            { brand: 'toyota', name: 'Hilux SRX 4x4', status: '0km', type: 'pickup', year: '2024', specs: ['Diesel', 'AT'], img: 'https://motormagazine.com.ar/wp-content/uploads/2016/02/prueba-nueva-hilux-1-1.jpg', desc: 'Potencia y confiabilidad.', feats: ['Motor 2.8', '7 Airbags', 'Cuero'] },
+            { brand: 'toyota', name: 'SW4 SRX', status: 'usado', type: 'suv', year: '2018', specs: ['125k KM', '7 Plazas'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS9xAEO-__wITG_JNf-zDkns5IG8HTHgWo90w&s', desc: 'SUV de lujo.', feats: ['4x4', ' सर्विस oficial', '7 Asientos'] },
+            { brand: 'toyota', name: 'Corolla SEG', status: '0km', type: 'auto', year: '2024', specs: ['Híbrido', 'AT'], img: 'https://fotos.perfil.com/2020/03/03/toyota-corolla-20-seg-cvt-922103.jpg', desc: 'Elegancia y ahorro.', feats: ['Safety Sense', 'Techo solar', 'Híbrido'] },
+            { brand: 'toyota', name: 'Yaris XLS', status: '0km', type: 'auto', year: '2024', specs: ['Nafta', 'CVT'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTh0ZcB2qu7H-DVMHkJspbUutbNNrpq-etRCg&s', desc: 'Compacto ideal.', feats: ['CarPlay', 'Cámara', '7 Airbags'] },
+
+            // VW
+            { brand: 'volkswagen', name: 'Amarok V6 Extreme', status: '0km', type: 'pickup', year: '2024', specs: ['258 CV', 'AT'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR2E3L2lxjXl6gD6c2xTgngGgV6C2_EQIuxog&s', desc: 'La más potente.', feats: ['V6 Diesel', 'Llantas 20', '4Motion'] },
+            { brand: 'volkswagen', name: 'Taos Highline', status: '0km', type: 'suv', year: '2024', specs: ['Turbo', 'AT'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRQeXaJ2T1i8Tj9kJ04oxDpk4QKD_KfRvUZPw&s', desc: 'SUV nacional premium.', feats: ['IQ Light', 'Techo', 'ADAS'] },
+            { brand: 'volkswagen', name: 'Gol Trend', status: 'usado', type: 'auto', year: '2021', specs: ['45k KM', 'MT'], img: 'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&q=80&w=800', desc: 'Clásico confiable.', feats: ['Aire/Dir', 'Bluetooth', 'Pack Eléctrico'] },
+            { brand: 'volkswagen', name: 'T-Cross Highline', status: 'usado', type: 'suv', year: '2022', specs: ['32k KM', 'Turbo'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQpWtN4GuzDdyiMxRPl9aXEfd3Ed2WmZxMVzQ&s', desc: 'SUV urbana full.', feats: ['Tablero Digital', 'Cuero', 'Techo'] },
+
+            // FORD
+            { brand: 'ford', name: 'Ranger Raptor', status: '0km', type: 'pickup', year: '2024', specs: ['Performance', '4x4'], img: 'https://tn.com.ar/resizer/v2/hennessey-velociraptor-500-C3RNWDHBU5EMVMWNJLONQ6JVFI.jpg?auth=f1163465682b88662693b5d29ef8939f0ed18407f2e5b66b5112a74620543b8f&width=767', desc: 'Off-road extremo.', feats: ['Fox Shocks', 'Bi-Turbo', 'Modo Baja'] },
+            { brand: 'ford', name: 'Focus Titanium', status: 'usado', type: 'auto', year: '2019', specs: ['72k KM', 'AT'], img: 'https://fotos.perfil.com/2019/05/07/ford-focus-690338.jpg', desc: 'Tope de gama.', feats: ['Sony Audio', 'Estacionamiento solo', 'Techo'] },
+            { brand: 'ford', name: 'Territory Titanium', status: '0km', type: 'suv', year: '2024', specs: ['Turbo', 'AT'], img: 'https://motormagazine.com.ar/wp-content/uploads/2023/03/nuevo-ford-territory-argentina-5-e1680290283928-1.jpg', desc: 'Confort superior.', feats: ['Cámara 360', 'Cuero bi-tono', 'Frenado Autónomo'] },
+            { brand: 'ford', name: 'EcoSport Storm', status: 'usado', type: 'suv', year: '2020', specs: ['58k KM', '4x4'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQcETcFsWSBuRvvKWZC2n1E-1ey7mNG5ylFtw&s', desc: 'Aventura 4x4.', feats: ['Tracción Integral', 'Diseño Storm', 'MT'] },
+
+            // FIAT
+            { brand: 'fiat', name: 'Cronos Precision', status: '0km', type: 'auto', year: '2024', specs: ['1.8', 'Full'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTRMBPGVn0zuBs6-QP4iMu475AW8e7gpaiSdg&s', desc: 'Orgullo Nacional.', feats: ['Cámara', 'Llantas 16', 'Climatizador'] },
+            { brand: 'fiat', name: 'Toro Freedom', status: 'usado', type: 'pickup', year: '2021', specs: ['38k KM', 'Turbo'], img: 'https://resizer.glanacion.com/resizer/v2/test-drive-fiat-toro-XBI2GTHVR5BUPJMOSAPV6QR33Q.jpg?auth=385b01973411984fbb41625cc384e98a4a687eb334a9e805f95e59a448e7f6ab&width=1280&height=854&quality=70&smart=true', desc: 'Pick up versátil.', feats: ['Turbo Nafta', 'Lona', 'CarPlay'] },
+            { brand: 'fiat', name: 'Pulse Impetus', status: '0km', type: 'suv', year: '2024', specs: ['Turbo', 'AT'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT53s3lMGVgxLfap59LBNcn9JngxvsjVFsy7Q&s', desc: 'Nuevo SUV moderno.', feats: ['ADAS', 'Bitono', 'Turbo 200'] },
+            { brand: 'fiat', name: 'Mobi Like', status: '0km', type: 'auto', year: '2024', specs: ['1.0', 'MT'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjXPCcmjxGPGj2KD1o0lLjyzCAsjZPJ07IIQ&s', desc: 'Urbano económico.', feats: ['Consumo mínimo', 'Compacto', 'Service bajo'] },
+
+            // PEUGEOT
+            { brand: 'peugeot', name: '208 Feline', status: '0km', type: 'auto', year: '2024', specs: ['1.6', 'Full'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRzKUaLdROoQnDiIkYaEhI2K6NEG_va7tuSFQ&s', desc: 'Diseño único.', feats: ['i-Cockpit', 'Techo', 'ADAS'] },
+            { brand: 'peugeot', name: '3008 GT', status: 'usado', type: 'suv', year: '2021', specs: ['42k KM', 'THP'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQHkl9uk_KFXMqxspGlZ2xrQarJvY6F0Iia7g&s', desc: 'SUV de alta gama.', feats: ['Tablero Digital', 'Masajes', 'Full LED'] },
+            { brand: 'peugeot', name: 'Partner Patagonica', status: '0km', type: 'auto', year: '2024', specs: ['1.6 HDi', 'Diésel'], img: 'https://cdncla.lavoz.com.ar/files/avisos/aviso_auto/aviso-auto-peugeot-partner-a5c61216-e360-4c88-9ba1-0901c863f02e-34.webp', desc: 'Ideal para todo.', feats: ['Doble Portón', 'Diesel', 'Aire'] },
+
+            // CHEVROLET
+            { brand: 'chevrolet', name: 'S10 High Country', status: '0km', type: 'pickup', year: '2024', specs: ['4x4', 'AT'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSvEs0CoUOKPusGgmbJv5aomgGGJqDKdzD8kg&s', desc: 'Poder y confort.', feats: ['OnStar', 'Wi-Fi', '200 CV'] },
+            { brand: 'chevrolet', name: 'Tracker Premier', status: '0km', type: 'suv', year: '2024', specs: ['Turbo', 'Nacional'], img: 'https://www.chevrolet.com.ar/content/dam/chevrolet/sa/argentina/espanol/index/crossover-and-suvs/2021-tracker/myr-2026/design/carrusel/tracker-carrusel-01.jpg?imwidth=1200', desc: 'La más elegida.', feats: ['Techo', 'Estacionamiento solo', 'Turbo'] },
+            { brand: 'chevrolet', name: 'Onix RS', status: 'usado', type: 'auto', year: '2022', specs: ['15k KM', 'Turbo'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRrDP1oxr06bWz1XqilNTPygnXBKZgZDrGwEg&s', desc: 'Estética deportiva.', feats: ['Look RS', 'Turbo', 'Llantas negras'] },
+
+            // JEEP
+            { brand: 'jeep', name: 'Renegade Sport', status: '0km', type: 'suv', year: '2024', specs: ['Turbo', 'MT'], img: 'https://fotos.perfil.com/2018/11/01/trim/876/492/30-jeep-renegade.jpg', desc: 'Espíritu Jeep.', feats: ['Motor 1.3T', 'Control Tracción', 'Jeep Wave'] },
+            { brand: 'jeep', name: 'Compass Limited', status: 'usado', type: 'suv', year: '2021', specs: ['48k KM', '4x4'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcS-t07dblBjGH4rJO5ptOduAE8iuW0DvF93Qg&s', desc: 'Confort Premium.', feats: ['4x4', 'Cuero', 'Beats Audio'] },
+
+            // RENAULT
+            { brand: 'renault', name: 'Alaskan Iconic', status: '0km', type: 'pickup', year: '2024', specs: ['4x4', 'AT'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRVXu8UgRMR7wzwM11UK6qv1lXlpBFfADIwBA&s', desc: 'Pickup Nacional.', feats: ['Cámara 360', 'Garantía 5 años', 'Cuero'] },
+            { brand: 'renault', name: 'Duster Iconic', status: '0km', type: 'suv', year: '2024', specs: ['1.3 Turbo', '4x4'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSXI8r2-PmjkD8faU6t-iUhDJ3I6K2o6jO74g&s', desc: 'La todoterreno real.', feats: ['Tracción 4WD', 'Motor Turbo', 'Nueva Pantalla'] },
+            { brand: 'renault', name: 'Kwid Outsider', status: 'usado', type: 'auto', year: '2021', specs: ['35k KM', 'Compacto'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSktkJbKBDR0mlLSN7BtpIhP9CQIA7AXwybpA&s', desc: 'El SUV de los chicos.', feats: ['Pantalla', 'Bajo consumo', 'Aire'] },
+
+            // NISSAN & HONDA
+            { brand: 'nissan', name: 'Frontier Pro-4X', status: '0km', type: 'pickup', year: '2024', specs: ['4x4', 'Full'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSuAVvI9vEhtGVXcnXFHIlD3mqSqlD6s-Ba4A&s', desc: 'La bestia japonesa.', feats: ['Bloqueo Diferencial', 'Look Offroad', 'ADAS'] },
+            { brand: 'nissan', name: 'Kicks Advance', status: '0km', type: 'suv', year: '2024', specs: ['Nafta', 'CVT'], img: 'https://www.carcash.com.ar/wp-content/uploads/2025/09/FILEminimizer-1-24.jpg', desc: 'Tecnología Nissan.', feats: ['CarPlay', 'Botón encendido', 'Seguridad'] },
+            { brand: 'honda', name: 'HR-V LX', status: '0km', type: 'suv', year: '2024', specs: ['1.5', 'AT'], img: 'https://acnews.blob.core.windows.net/imgnews/medium/NAZ_2aa2ec8e262f435c8b0a15e5384d1799.webp', desc: 'Calidad Honda.', feats: ['Magic Seats', 'Safety Sense', 'Elegancia'] }
+        ];
+
+        function renderCars() {
+            const bVal = document.getElementById('filterBrand').value;
+            const sVal = document.getElementById('filterStatus').value;
+            const tVal = document.getElementById('filterType').value;
+            const grid = document.getElementById('carGrid');
+            grid.innerHTML = "";
+
+            const filtered = cars.filter(c => {
+                return (bVal === 'all' || c.brand === bVal) &&
+                       (sVal === 'all' || c.status === sVal) &&
+                       (tVal === 'all' || c.type === tVal);
+            });
+
+            filtered.forEach((c, index) => {
+                const globalIndex = cars.indexOf(c);
+                grid.innerHTML += `
+                    <article class="car-card">
+                        <span class="badge ${c.status === '0km' ? 'badge-0km' : 'badge-used'}">
+                            ${c.status === '0km' ? '0 KM' : c.year}
+                        </span>
+                        <img src="${c.img}" class="car-image">
+                        <div class="car-body">
+                            <span style="font-size:0.7rem; color:#999; text-transform:uppercase; font-weight:700;">${c.brand}</span>
+                            <h3 class="car-name">${c.name}</h3>
+                            <div class="specs-list">
+                                ${c.specs.map(s => `<span class="spec-tag">${s}</span>`).join('')}
+                            </div>
+                            <button class="btn-arauco" onclick="openM(${globalIndex})">Ver Detalles</button>
+                        </div>
+                    </article>
+                `;
+            });
+        }
+
+        function openM(index) {
+            const c = cars[index];
+            document.getElementById('m-img').src = c.img;
+            document.getElementById('m-title').innerText = c.name;
+            document.getElementById('m-desc').innerText = c.desc;
+            const fGrid = document.getElementById('m-feats');
+            fGrid.innerHTML = c.feats.map(f => `<li>${f}</li>`).join('');
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.classList.add('modal-open');
+        }
+
+        function closeM() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
+
+        window.onclick = (e) => { if (e.target == document.getElementById('modalOverlay')) closeM(); };
+
+        // Iniciamos el catálogo al cargar
+        window.onload = renderCars;
+    </script>
+</body>
+</html>

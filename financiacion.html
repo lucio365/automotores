@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financiación | Arauco Automotores</title>
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/vZwmSsD3/l_(1).png">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --rojo-arauco: #F70809;
+            --negro-arauco: #343233;
+            --blanco-fondo: #FAFAFA;
+            --gris-soporte: #C2B5B5;
+            --blanco-puro: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--blanco-fondo);
+            margin: 0; padding: 0; color: var(--negro-arauco);
+        }
+
+        body.modal-open { overflow: hidden; }
+
+        /* HEADER */
+        .brand-header { text-align: center; padding: 10px; background: var(--blanco-puro); border-bottom: 3px solid var(--rojo-arauco); }
+        .brand-logo { max-width: 90px; }
+
+        /* HERO SECTION CON BACKGROUND IMAGE */
+        .hero-finance {
+            position: relative;
+            height: 450px;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), 
+                        url('https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&q=80&w=1920');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed; /* Efecto Parallax */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: white;
+            padding: 0 20px;
+        }
+
+        .hero-content h2 { font-size: 3rem; text-transform: uppercase; font-weight: 900; margin: 0; }
+        .hero-content h2 span { color: var(--rojo-arauco); }
+        .hero-content p { max-width: 700px; margin: 20px auto; font-size: 1.2rem; font-weight: 400; }
+
+        /* CARDS PRINCIPALES */
+        .finance-container {
+            max-width: 1200px;
+            margin: -60px auto 60px auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 25px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .finance-card {
+            background: var(--blanco-puro);
+            border-radius: 12px;
+            border: 1px solid #e1e1e1;
+            padding: 40px 30px;
+            text-align: center;
+            transition: 0.4s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .finance-card:hover { border-color: var(--rojo-arauco); transform: translateY(-10px); }
+        
+        .finance-icon { 
+            font-size: 3rem; 
+            color: var(--rojo-arauco); 
+            margin-bottom: 20px; 
+            display: inline-block;
+            background: #fff1f1;
+            width: 80px;
+            height: 80px;
+            line-height: 80px;
+            border-radius: 50%;
+        }
+
+        .finance-title { font-size: 1.4rem; font-weight: 900; text-transform: uppercase; margin-bottom: 15px; }
+        .finance-card ul { text-align: left; padding: 0; list-style: none; margin: 20px 0; }
+        .finance-card ul li { padding: 8px 0; font-size: 0.9rem; color: #555; border-bottom: 1px solid #f0f0f0; }
+        .finance-card ul li i { color: var(--rojo-arauco); margin-right: 10px; }
+
+        .btn-info {
+            background: var(--negro-arauco);
+            color: white;
+            padding: 16px 25px;
+            text-transform: uppercase;
+            font-weight: 800;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+            border-radius: 4px;
+            transition: 0.3s;
+        }
+
+        .btn-info:hover { background: var(--rojo-arauco); }
+
+        /* SECCIÓN DE BENEFICIOS */
+        .benefits-strip {
+            background: var(--negro-arauco);
+            color: white;
+            padding: 60px 20px;
+            text-align: center;
+        }
+
+        .benefits-grid {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 30px;
+        }
+
+        .benefit-item i { font-size: 2.5rem; color: var(--rojo-arauco); margin-bottom: 15px; display: block; }
+        .benefit-item h4 { font-size: 1.5rem; margin: 10px 0; font-weight: 900; }
+        .benefit-item p { font-size: 0.8rem; text-transform: uppercase; opacity: 0.8; letter-spacing: 1px; }
+
+        /* FAQ SECCIÓN */
+        .faq-section { max-width: 800px; margin: 80px auto; padding: 0 20px; }
+        .faq-section h3 { text-align: center; font-weight: 900; text-transform: uppercase; margin-bottom: 40px; font-size: 2rem; }
+        .faq-section h3 span { color: var(--rojo-arauco); }
+        .faq-item { background: white; margin-bottom: 15px; border: 1px solid #ddd; border-radius: 8px; padding: 25px; transition: 0.3s; }
+        .faq-item:hover { border-color: var(--rojo-arauco); }
+        .faq-item strong { display: block; color: var(--negro-arauco); margin-bottom: 10px; font-size: 1.1rem; }
+
+        /* MODAL ANIMADO */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none; justify-content: center; align-items: center;
+            z-index: 1000; backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: var(--blanco-puro); width: 90%; max-width: 500px;
+            border-radius: 8px; padding: 40px; position: relative;
+            transform: translateY(50px); opacity: 0; transition: all 0.5s ease-out;
+        }
+
+        .modal-overlay.active { display: flex; }
+        .modal-overlay.active .modal-content { transform: translateY(0); opacity: 1; }
+        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 2rem; cursor: pointer; }
+
+        .btn-whatsapp {
+            display: block; background: #25D366; color: white; text-align: center;
+            padding: 18px; text-decoration: none; font-weight: 800; text-transform: uppercase; 
+            margin-top: 25px; border-radius: 4px;
+        }
+
+        @media (max-width: 900px) {
+            .finance-container, .benefits-grid { grid-template-columns: 1fr; }
+            .finance-container { margin-top: 20px; }
+            .hero-content h2 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <header class="brand-header">
+        <img src="https://i.postimg.cc/vZwmSsD3/l_(1).png" alt="Logo" class="brand-logo">
+    </header>
+
+    <section class="hero-finance">
+        <div class="hero-content">
+            <h2>Tu auto <span>hoy</span></h2>
+            <p>En Arauco Automotores Aimogasta, diseñamos un plan a tu medida. No busques un crédito, buscá una solución real.</p>
+        </div>
+    </section>
+
+    <main class="finance-container">
+        <article class="finance-card">
+            <div class="finance-icon"><i class="fa-solid fa-building-columns"></i></div>
+            <h3 class="finance-title">Bancarios</h3>
+            <ul>
+                <li><i class="fa-solid fa-check"></i> Cuotas fijas y en pesos</li>
+                <li><i class="fa-solid fa-check"></i> Financiación hasta el 50%</li>
+                <li><i class="fa-solid fa-check"></i> Plazos de 12 a 48 meses</li>
+            </ul>
+            <button class="btn-info" onclick="openF('Créditos Bancarios', 'Trabajamos con Banco Nación, Santander y Macro para brindarte la mejor tasa del mercado riojano.', ['DNI', 'Últimos 3 recibos de sueldo', 'Servicio a tu nombre', 'Aprobación inmediata'])">Consultar</button>
+        </article>
+
+        <article class="finance-card" style="border-top: 5px solid var(--rojo-arauco);">
+            <div class="finance-icon"><i class="fa-solid fa-chart-line"></i></div>
+            <h3 class="finance-title">Créditos UVA</h3>
+            <ul>
+                <li><i class="fa-solid fa-check"></i> La cuota inicial más baja</li>
+                <li><i class="fa-solid fa-check"></i> Mínimos requisitos</li>
+                <li><i class="fa-solid fa-check"></i> Ideal para renovar tu usado</li>
+            </ul>
+            <button class="btn-info" onclick="openF('Créditos UVA', 'Aprovechá la oportunidad de subirte a un 0km con una cuota mensual similar a un alquiler.', ['DNI', 'Calificación crediticia base', 'Mínima entrega', 'Seguro todo riesgo'])">Consultar</button>
+        </article>
+
+        <article class="finance-card">
+            <div class="finance-icon"><i class="fa-solid fa-car-side"></i></div>
+            <h3 class="finance-title">Plan Canje</h3>
+            <ul>
+                <li><i class="fa-solid fa-check"></i> Tomamos tu usado al mejor precio</li>
+                <li><i class="fa-solid fa-check"></i> Peritaje en el acto</li>
+                <li><i class="fa-solid fa-check"></i> Llave por llave</li>
+            </ul>
+            <button class="btn-info" onclick="openF('Plan Canje', 'Traé tu usado a nuestra sucursal. Lo tasamos con valores actualizados de mercado para que el salto al nuevo sea mínimo.', ['Título y Cédula', 'Libre deuda de multas', 'Verificación Policial', 'Estado general óptimo'])">Consultar</button>
+        </article>
+    </main>
+
+    <section class="benefits-strip">
+        <div class="benefits-grid">
+            <div class="benefit-item">
+                <i class="fa-solid fa-clock"></i>
+                <h4>24hs</h4>
+                <p>Aprobación Express</p>
+            </div>
+            <div class="benefit-item">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h4>100%</h4>
+                <p>Transparencia</p>
+            </div>
+            <div class="benefit-item">
+                <i class="fa-solid fa-hand-holding-dollar"></i>
+                <h4>Fijas</h4>
+                <p>Cuotas en Pesos</p>
+            </div>
+            <div class="benefit-item">
+                <i class="fa-solid fa-certificate"></i>
+                <h4>Garantía</h4>
+                <p>Arauco Oficial</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="faq-section">
+        <h3>Preguntas <span>Frecuentes</span></h3>
+        <div class="faq-item">
+            <strong>¿Puedo entregar mi auto y financiar el resto?</strong>
+            Sí, aceptamos tu usado como parte de pago y el saldo restante lo podemos financiar mediante crédito bancario o cuotas fijas.
+        </div>
+        <div class="faq-item">
+            <strong>¿Qué pasa si no tengo recibo de sueldo?</strong>
+            Contamos con líneas de crédito alternativas para monotributistas y responsables inscriptos. ¡Consultanos!
+        </div>
+        <div class="faq-item">
+            <strong>¿Las cuotas aumentan con la inflación?</strong>
+            Si elegís el crédito Prendario Tradicional, las cuotas son fijas. Si elegís UVA, se ajustan según el índice correspondiente.
+        </div>
+    </section>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-content">
+            <span class="close-modal" id="closeModal">&times;</span>
+            <div class="modal-body">
+                <h2 id="m-title" style="font-weight: 900; text-transform: uppercase;"></h2>
+                <p id="m-desc" style="line-height: 1.6; color: #555; margin-bottom: 20px;"></p>
+                <div style="font-weight: 900; text-transform: uppercase; font-size: 0.8rem; color: var(--rojo-arauco);">¿Qué necesitamos?</div>
+                <ul id="m-reqs" style="padding: 15px 0; list-style: none;"></ul>
+                <a href="https://w.app/lucioalbanii" class="btn-whatsapp" target="_blank"><i class="fa-brands fa-whatsapp"></i> Hablar con un asesor</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const overlay = document.getElementById('modalOverlay');
+        const closeBtn = document.getElementById('closeModal');
+
+        function openF(title, desc, reqs) {
+            document.getElementById('m-title').innerText = title;
+            document.getElementById('m-desc').innerText = desc;
+            const list = document.getElementById('m-reqs');
+            list.innerHTML = "";
+            reqs.forEach(r => {
+                const li = document.createElement('li');
+                li.innerHTML = "<i class='fa-solid fa-circle-check' style='color: #25D366;'></i> " + r;
+                li.style.padding = "8px 0";
+                li.style.fontSize = "0.9rem";
+                list.appendChild(li);
+            });
+            overlay.classList.add('active');
+            document.body.classList.add('modal-open');
+        }
+
+        closeBtn.onclick = () => { overlay.classList.remove('active'); document.body.classList.remove('modal-open'); };
+        window.onclick = (e) => { if (e.target == overlay) { overlay.classList.remove('active'); document.body.classList.remove('modal-open'); } };
+    </script>
+</body>
+</html>

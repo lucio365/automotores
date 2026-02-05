@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autos Usados | Arauco Automotores</title>
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/vZwmSsD3/l_(1).png">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800;900&display=swap" rel="stylesheet">
+    <style>
+        /* PALETA DE COLORES ARAUCO AUTOMOTORES */
+        :root {
+            --rojo-arauco: #F70809;
+            --negro-arauco: #343233;
+            --blanco-fondo: #FAFAFA;
+            --gris-soporte: #C2B5B5;
+            --blanco-puro: #FFFFFF;
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--blanco-fondo);
+            margin: 0;
+            padding: 0;
+            color: var(--negro-arauco);
+        }
+
+        body.modal-open { overflow: hidden; }
+
+        .brand-header {
+            text-align: center;
+            padding: 10px;
+            background: var(--blanco-puro);
+            border-bottom: 3px solid var(--rojo-arauco);
+        }
+
+        .brand-logo {
+            max-width: 90px;
+            height: auto;
+        }
+
+        .section-intro {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .section-intro h2 {
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            font-weight: 900;
+            margin: 0;
+        }
+
+        .section-intro span { color: var(--rojo-arauco); }
+
+        .catalog-container {
+            max-width: 1200px;
+            margin: 0 auto 60px auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            padding: 0 20px;
+        }
+
+        .car-card {
+            background: var(--blanco-puro);
+            border-radius: 4px;
+            border: 1px solid #e1e1e1;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .car-card:hover {
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            transform: translateY(-5px);
+            border-color: var(--rojo-arauco);
+        }
+
+        .car-image {
+            width: 100%;
+            height: 200px;
+            overflow: hidden;
+            background: #f0f0f0;
+        }
+
+        .car-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .badge-0km {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--rojo-arauco);
+            color: white;
+            padding: 4px 10px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            z-index: 10;
+        }
+
+        .car-body { padding: 20px; }
+
+        .car-brand {
+            font-size: 0.75rem;
+            color: var(--gris-soporte);
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .car-name {
+            font-size: 1.3rem;
+            margin: 5px 0 15px 0;
+            font-weight: 800;
+        }
+
+        .specs-list {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .spec-tag {
+            background: var(--blanco-fondo);
+            border: 1px solid var(--gris-soporte);
+            padding: 3px 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .car-price {
+            font-size: 1.4rem;
+            font-weight: 900;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .btn-arauco {
+            display: block;
+            background: var(--negro-arauco);
+            color: white;
+            text-align: center;
+            padding: 12px;
+            text-decoration: none;
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            border: 2px solid var(--negro-arauco);
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .btn-arauco:hover { background: var(--rojo-arauco); border-color: var(--rojo-arauco); }
+
+        /* === MODAL ANIMADO === */
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            backdrop-filter: blur(8px);
+        }
+
+        .modal-content {
+            background: var(--blanco-puro);
+            width: 90%;
+            max-width: 600px;
+            border-radius: 8px;
+            position: relative;
+            padding: 0;
+            overflow: hidden;
+            transform: translateY(50px);
+            opacity: 0;
+            transition: all 0.5s ease-out;
+        }
+
+        .modal-overlay.active { display: flex; }
+        .modal-overlay.active .modal-content { transform: translateY(0); opacity: 1; }
+
+        .close-modal {
+            position: absolute;
+            top: 15px; right: 20px;
+            font-size: 2.5rem;
+            cursor: pointer;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+            z-index: 1100;
+        }
+
+        .modal-hero-img { width: 100%; height: 300px; object-fit: cover; }
+        .modal-body { padding: 30px; }
+        .modal-body h2 { margin: 0 0 10px 0; font-weight: 900; text-transform: uppercase; font-size: 1.8rem; }
+        .modal-body .brand-label { color: var(--rojo-arauco); font-weight: 600; text-transform: uppercase; font-size: 0.9rem; display: block; margin-bottom: 15px; }
+        .modal-description { font-size: 1rem; line-height: 1.6; margin-bottom: 20px; color: #555; }
+        .features-grid { margin: 20px 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .features-grid li { font-size: 0.85rem; padding: 8px; background: #f4f4f4; border-left: 3px solid var(--rojo-arauco); font-weight: 600; }
+
+        .btn-whatsapp {
+            display: block;
+            background: #25D366;
+            color: white;
+            text-align: center;
+            padding: 18px;
+            text-decoration: none;
+            font-weight: 800;
+            text-transform: uppercase;
+            border-radius: 4px;
+            margin-top: 25px;
+            transition: 0.3s;
+        }
+
+        @media (max-width: 992px) { .catalog-container { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 650px) { .catalog-container { grid-template-columns: 1fr; } .features-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+
+    <header class="brand-header">
+        <img src="https://i.postimg.cc/vZwmSsD3/l_(1).png" alt="Arauco Automotores Logo" class="brand-logo">
+    </header>
+
+    <div class="section-intro">
+        <h2>Autos <span>Usados</span></h2>
+        <p>Calidad en cada kilómetro.</p>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <span class="close-modal" id="closeModal">&times;</span>
+        <div class="modal-content">
+            <img src="" id="modalImg" class="modal-hero-img">
+            <div class="modal-body">
+                <span class="brand-label" id="modalBrand"></span>
+                <h2 id="modalTitle"></h2>
+                <p class="modal-description" id="modalDesc"></p>
+                <div style="font-weight: 800; text-transform: uppercase; font-size: 0.8rem; margin-bottom: 10px;">Equipamiento Destacado:</div>
+                <ul class="features-grid" id="modalFeatures"></ul>
+                <a href="https://w.app/lucioalbanii" class="btn-whatsapp" target="_blank">Consultar por WhatsApp</a>
+            </div>
+        </div>
+    </div>
+
+    <main class="catalog-container">
+        <article class="car-card">
+            <div class="car-image"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4K84zWWb7Ue-gkKU4RIm31HT2iVtCaxMEtQ&s" alt="Usado 1"></div>
+            <div class="car-body">
+                <span class="car-brand">Toyota</span>
+                <h3 class="car-name">Hilux SRX 4x4</h3>
+                <div class="specs-list"><span class="spec-tag">DIESEL</span><span class="spec-tag">2021</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Toyota', 'Hilux SRX 4x4', 'Impecable estado, único dueño. Lista para transferir.', ['Service al día', 'Cámara 360', 'Cuero'], 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4K84zWWb7Ue-gkKU4RIm31HT2iVtCaxMEtQ&s')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPwXa1vrc20x0IeiDqbpfRuDnJy0wYJWbOlQ&s" alt="Usado 2"></div>
+            <div class="car-body">
+                <span class="car-brand">Volkswagen</span>
+                <h3 class="car-name">Amarok V6</h3>
+                <div class="specs-list"><span class="spec-tag">DIESEL</span><span class="spec-tag">2022</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Volkswagen', 'Amarok V6', 'Máxima potencia y confort. Documentación lista.', ['Motor V6 258cv', 'Tracción 4x4', 'GPS'], 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPwXa1vrc20x0IeiDqbpfRuDnJy0wYJWbOlQ&s')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGDeZBkGjL15Iwt2MKXU0nMX226WjYjFXb2w&s" alt="Usado 3"></div>
+            <div class="car-body">
+                <span class="car-brand">Ford</span>
+                <h3 class="car-name">Ranger Limited</h3>
+                <div class="specs-list"><span class="spec-tag">4X4</span><span class="spec-tag">2020</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Ford', 'Ranger Limited', 'Equipamiento full. Ideal para el campo o la ciudad.', ['Asistente carril', 'Pantalla 8"', 'Estribos'], 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGDeZBkGjL15Iwt2MKXU0nMX226WjYjFXb2w&s')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_Y4ZwynEqmv_bvbvbUnxQ3z3sqW9yNXU_pg&s" alt="Usado 4"></div>
+            <div class="car-body">
+                <span class="car-brand">Peugeot</span>
+                <h3 class="car-name">208 Allure</h3>
+                <div class="specs-list"><span class="spec-tag">NAFTA</span><span class="spec-tag">2023</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Peugeot', '208 Allure', 'Prácticamente nuevo. Diseño y bajo consumo.', ['Techo solar', 'Llantas aleación', 'LED'], 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_Y4ZwynEqmv_bvbvbUnxQ3z3sqW9yNXU_pg&s')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCdU2joIhDoZNDqj0NKt_QINrZ_1YdfFZx5g&s" alt="Usado 5"></div>
+            <div class="car-body">
+                <span class="car-brand">Fiat</span>
+                <h3 class="car-name">Cronos Drive</h3>
+                <div class="specs-list"><span class="spec-tag">1.3</span><span class="spec-tag">2022</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Fiat', 'Cronos Drive', 'El más vendido, excelente mantenimiento.', ['Pantalla táctil', 'Pack eléctrico', 'Cámara'], 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCdU2joIhDoZNDqj0NKt_QINrZ_1YdfFZx5g&s')">Más Información</button>
+            </div>
+        </article>
+
+        <article class="car-card">
+            <div class="car-image"><img src="https://centraljeep.divit.com.ar/wp-content/uploads/2023/11/Placa_destacada_TORO_mobile.jpg" alt="Usado 6"></div>
+            <div class="car-body">
+                <span class="car-brand">Fiat</span>
+                <h3 class="car-name">Toro Freedom</h3>
+                <div class="specs-list"><span class="spec-tag">DIESEL</span><span class="spec-tag">2021</span></div>
+                <span class="car-price">CONSULTAR</span>
+                <button class="btn-arauco" onclick="openModal('Fiat', 'Toro Freedom', 'Versatilidad total. Pick-up urbana con gran capacidad.', ['Automática', 'Navegador', 'Lona marítima'], 'https://centraljeep.divit.com.ar/wp-content/uploads/2023/11/Placa_destacada_TORO_mobile.jpg')">Más Información</button>
+            </div>
+        </article>
+    </main>
+
+    <script>
+        function openModal(brand, title, desc, features, img) {
+            document.getElementById('modalBrand').innerText = brand;
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalDesc').innerText = desc;
+            document.getElementById('modalImg').src = img;
+            
+            const featuresList = document.getElementById('modalFeatures');
+            featuresList.innerHTML = '';
+            features.forEach(feat => {
+                const li = document.createElement('li');
+                li.innerText = feat;
+                featuresList.appendChild(li);
+            });
+
+            document.getElementById('modalOverlay').classList.add('active');
+            document.body.classList.add('modal-open');
+        }
+
+        document.getElementById('closeModal').onclick = function() {
+            document.getElementById('modalOverlay').classList.remove('active');
+            document.body.classList.remove('modal-open');
+        }
+
+        window.onclick = function(event) {
+            if (event.target == document.getElementById('modalOverlay')) {
+                document.getElementById('modalOverlay').classList.remove('active');
+                document.body.classList.remove('modal-open');
+            }
+        }
+
+        const cars = [
+            { brand: 'toyota', name: 'Hilux SRX 4x4', status: 'usado', type: 'pickup', year: '2021', specs: ['Diesel', 'AT'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR4K84zWWb7Ue-gkKU4RIm31HT2iVtCaxMEtQ&s', desc: 'Impecable estado.', feats: ['Motor 2.8', '7 Airbags'] },
+            { brand: 'volkswagen', name: 'Amarok V6', status: 'usado', type: 'pickup', year: '2022', specs: ['V6', '4x4'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRPwXa1vrc20x0IeiDqbpfRuDnJy0wYJWbOlQ&s', desc: 'Potencia absoluta.', feats: ['GPS', 'V6'] },
+            { brand: 'ford', name: 'Ranger Limited', status: 'usado', type: 'pickup', year: '2020', specs: ['4x4', 'Full'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSGDeZBkGjL15Iwt2MKXU0nMX226WjYjFXb2w&s', desc: 'Lista para viajar.', feats: ['Cuero', 'Adas'] },
+            { brand: 'peugeot', name: '208 Allure', status: 'usado', type: 'auto', year: '2023', specs: ['Nafta', 'Manual'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR_Y4ZwynEqmv_bvbvbUnxQ3z3sqW9yNXU_pg&s', desc: 'Oportunidad.', feats: ['Techo', 'LED'] },
+            { brand: 'fiat', name: 'Cronos Drive', status: 'usado', type: 'auto', year: '2022', specs: ['1.3', 'Nafta'], img: 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTCdU2joIhDoZNDqj0NKt_QINrZ_1YdfFZx5g&s', desc: 'Excelente unidad.', feats: ['Pantalla'] },
+            { brand: 'fiat', name: 'Toro Freedom', status: 'usado', type: 'pickup', year: '2021', specs: ['Diesel', 'AT'], img: 'https://centraljeep.divit.com.ar/wp-content/uploads/2023/11/Placa_destacada_TORO_mobile.jpg', desc: 'Muy cuidada.', feats: ['4x4', 'Cuero'] }
+        ];
+    </script>
+</body>
+</html>
